@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMN GUILD GLORY BOT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:26px 16px;text-align:center;background:linear-gradient(120deg,#151b3b,#32145b);border-bottom:1px solid #343c67}
+h1{margin:0;color:#aab5ff;font-size:clamp(22px,5vw,34px)}header p{color:#c5c9e8;margin:9px 0 0}
+main{max-width:850px;margin:26px auto;padding:0 15px}.card{background:#12182a;border:1px solid #303b61;border-radius:16px;padding:20px;margin-bottom:16px}
+input,button{width:100%;padding:14px;margin-top:10px;border-radius:9px;border:1px solid #39466d;background:#0b1020;color:white;font-size:16px}
+button{background:#6555e8;border:0;font-weight:bold;cursor:pointer}button:hover{background:#8175ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#1c2440;padding:15px;border-radius:10px;text-align:center;color:#bfc7ed}.stat strong{display:block;font-size:23px;color:#a9b5ff;margin-top:7px}
+small,.muted{color:#aeb7d2}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:12px;text-align:left;border-bottom:1px solid #30364d;overflow-wrap:anywhere}
+a{color:#a9b5ff}.notice{padding:12px;border-radius:10px;background:#1c2440;color:#c9d0f3;font-size:13px}
+@media(max-width:520px){.stats{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>BMN GUILD GLORY BOT</h1><p>Guild Glory Tracker</p></header>
+<main>
+<section class="card"><h2>Guild Search</h2><form id="searchForm"><input id="guildId" maxlength="40" placeholder="Free Fire Guild ID লিখো" required><button>SEARCH GUILD</button></form><p id="status" class="muted">Guild ID দিয়ে Search করো।</p></section>
+<section class="card" id="result" hidden>
+<h2 id="guildName">Guild Name</h2><small id="guildIdText"></small>
+<div class="stats"><div class="stat">Glory<strong id="glory">0</strong></div><div class="stat">Rank<strong id="rank">—</strong></div><div class="stat">Members<strong id="count">0</strong></div></div>
+<p class="muted">Updated: <span id="updated"></span> · Source: <span id="source"></span></p>
+<h3>Guild Members</h3><table><thead><tr><th>UID</th><th>Name</th><th>Glory</th></tr></thead><tbody id="members"></tbody></table>
+</section>
+<p class="notice">নোট: Admin-এর দেওয়া তথ্য Manual হিসেবে দেখানো হয়। অনুমোদিত অফিসিয়াল ডেটা সোর্স যুক্ত না থাকলে Live Glory দাবি করা হয় না।</p>
+<p style="text-align:center"><a href="/admin">Admin Panel</a></p>
+</main>
+<script>
+document.getElementById("searchForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=document.getElementById("guildId").value.trim();const status=document.getElementById("status");status.textContent="Searching...";
+ try{
+  const r=await fetch("/api/guild/"+encodeURIComponent(id));const d=await r.json();if(!r.ok)throw new Error(d.error||"Guild পাওয়া যায়নি");
+  document.getElementById("result").hidden=false;
+  document.getElementById("guildName").textContent=d.name;
+  document.getElementById("guildIdText").textContent="Guild ID: "+d.guild_id;
+  document.getElementById("glory").textContent=Number(d.glory).toLocaleString();
+  document.getElementById("rank").textContent=d.rank??"—";
+  document.getElementById("count").textContent=d.members.length;
+  document.getElementById("updated").textContent=d.updated_at;
+  document.getElementById("source").textContent=d.source==="manual"?"Manual entry":d.source;
+  const body=document.getElementById("members");body.replaceChildren();
+  d.members.forEach(m=>{const tr=document.createElement("tr");[m.uid,m.name,Number(m.glory).toLocaleString()].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});
+  status.textContent="Guild data loaded.";
+ }catch(err){document.getElementById("result").hidden=true;status.textContent=err.message}
+});
+</script></body></html>
